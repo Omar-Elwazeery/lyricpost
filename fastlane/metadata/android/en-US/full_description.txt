@@ -8,5 +8,5 @@
 <li>Light and dark theme</li>
 </ul>
 <p>No account, no ads, no tracking.</p>
-<p>Song search uses the Last.fm API, lyrics come from LRCLIB and album covers from the Cover Art Archive, so an internet connection is needed to find songs.</p>
+<p>Song search and album covers come from the iTunes Search API and lyrics come from LRCLIB, so an internet connection is needed to find songs.</p>
 <p>Based on the LyricPost web app by Adam Palinkiewicz (MIT licence).</p>

@@ -11,7 +11,7 @@ IssueTracker: https://github.com/Omar-Elwazeery/lyricpost/issues
 
 AntiFeatures:
   NonFreeNet:
-    en-US: Song search uses the Last.fm API, a proprietary service.
+    en-US: Song search uses the iTunes Search API, a proprietary service.
 
 AutoName: LyricPost
 

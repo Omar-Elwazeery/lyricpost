@@ -14,7 +14,7 @@ class Song {
         this.artists = songInfo.artist ? [new Artist({ name: songInfo.artist.name })] : [];
 
         /** @type {string} */
-        this.albumCoverUrl = songInfo.album?.image?.[2]?.['#text'] || songInfo.album?.image?.[1]?.['#text'] || songInfo.album?.image?.[0]?.['#text'] || null;
+        this.albumCoverUrl = songInfo.albumCoverUrl || songInfo.album?.image?.[2]?.['#text'] || songInfo.album?.image?.[1]?.['#text'] || songInfo.album?.image?.[0]?.['#text'] || null;
 
         /** @type {bool} */
         this.hasSyncedLyrics = lyrics?.syncedLyrics ? true : false;
@@ -29,7 +29,7 @@ class Song {
     /**
      * Lazily fetches the album cover in cors mode and caches it as an object
      * URL. A plain <img src> makes a no-cors request that Firefox's Opaque
-     * Response Blocking (ORB) can abort for some Last.fm covers, and it re-blocks
+     * Response Blocking (ORB) can abort for some remote covers, and it re-blocks
      * on every screen regardless of the HTTP cache. Fetching once and reusing
      * the object URL avoids that and shares a single request across all screens.
      * Falls back to the direct URL if the fetch fails.

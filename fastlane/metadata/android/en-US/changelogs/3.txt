@@ -1,0 +1,2 @@
+Song search works again: Last.fm now requires a paid subscription, so search and album covers now come from the free iTunes Search API.
+Fixed lyrics lookup for titles containing & or #.

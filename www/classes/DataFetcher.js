@@ -3,7 +3,9 @@ class DataFetcher {
     }
 
     /**
-     * Searches for songs on Last.fm
+     * Searches for songs with the iTunes Search API (free, no API key).
+     * Last.fm was used before, but since late 2026 its API requires a paid
+     * Pro subscription and answers every request with error 33.
      *
      * @private
      * @param {string} name
@@ -11,37 +13,38 @@ class DataFetcher {
      * @returns {Song[]} an array of Song objects
      */
     async getSongInfos(name, limit = 1) {
-        const query = name;
-
-        // Last.fm API key registered for LyricPost for Android (only public read methods are used).
-        const apiKey = '7bb2f2576460f59676fbfd2333d97440';
-        const searchUrl = `https://ws.audioscrobbler.com/2.0/?method=track.search&track=${encodeURIComponent(query)}&api_key=${apiKey}&format=json&limit=${limit}`;
+        // Ask for extra results: the same song often appears on several
+        // albums (single, album, compilation) and duplicates are dropped below.
+        const searchUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(name)}&media=music&entity=song&limit=${Math.min(limit * 5, 50)}`;
 
         const response = await fetch(searchUrl);
+        if (!response.ok) {
+            throw new Error(`Song search failed (HTTP ${response.status})`);
+        }
 
         const result = await response.json();
-        const tracks = result?.results?.trackmatches?.track || [];
+        const seen = new Set();
+        const songs = [];
 
-        const songs = await Promise.all(tracks.map(async (searchTrack) => {
-            try {
-                const infoUrl = `https://ws.audioscrobbler.com/2.0/?method=track.getInfo&api_key=${apiKey}&artist=${encodeURIComponent(searchTrack.artist)}&track=${encodeURIComponent(searchTrack.name)}&format=json`;
-                const infoResponse = await fetch(infoUrl, {
-                    headers: {
-                        'User-Agent': 'LyricPost-Android/1.0.1 (+https://github.com/Omar-Elwazeery/lyricpost)',
-                    },
-                });
-                const infoResult = await infoResponse.json();
+        for (const track of result?.results ?? []) {
+            if (!track.trackName || !track.artistName) continue;
 
-                if (infoResult.track) {
-                    return new Song(infoResult.track);
-                }
-            } catch (err) {
-                console.error('Failed to fetch track info for', searchTrack.name, err);
-            }
-            return null;
-        }));
+            const key = `${track.artistName}|${track.trackName}`.toLowerCase();
+            if (seen.has(key)) continue;
+            seen.add(key);
 
-        return songs.filter(song => song !== null);
+            songs.push(new Song({
+                name: track.trackName,
+                duration: track.trackTimeMillis,
+                artist: { name: track.artistName },
+                // iTunes artwork URLs accept any size; 600px matches the old Last.fm "extralarge".
+                albumCoverUrl: track.artworkUrl100?.replace(/\/\d+x\d+bb\./, '/600x600bb.') ?? null,
+            }));
+
+            if (songs.length >= limit) break;
+        }
+
+        return songs;
     }
 
     /**
@@ -54,7 +57,7 @@ class DataFetcher {
      */
     async getSongLyrics(artistName, trackName) {
         const response = await fetch(
-            `https://lrclib.net/api/search?q=${artistName} ${trackName}`,
+            `https://lrclib.net/api/search?q=${encodeURIComponent(`${artistName} ${trackName}`)}`,
             {
                 method: 'GET',
             }

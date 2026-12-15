@@ -7,7 +7,7 @@ An Android app built with [Capacitor](https://capacitorjs.com/) from the
 
 ## Features
 
-- Search a song ([Last.fm](https://www.last.fm/)) and pick it with its album cover ([Cover Art Archive](https://coverartarchive.org/))
+- Search a song and pick it with its album cover ([iTunes Search API](https://performance-partners.apple.com/search-api))
 - Lyrics loaded from [LRCLIB](https://lrclib.net/), the free and open lyrics database, or type your own
 - Select lines and style the card: colours, blur, fonts, spacing, corner radius, layout presets
 - **Save to Gallery** (`Pictures/LyricPost`) in high resolution
